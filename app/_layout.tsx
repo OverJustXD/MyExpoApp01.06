@@ -1,24 +1,67 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { Stack } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { StatusBar } from "expo-status-bar";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+interface ThemeStyles {
+  bg: string;
+  text: string;
+  card: string;
+  border: string;
+  accent: string;
+}
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+interface ThemeContextType {
+  isDark: boolean;
+  toggleTheme: () => void;
+  themeStyles: ThemeStyles;
+}
+
+const ThemeContext = createContext<ThemeContextType>({
+  isDark: false,
+  toggleTheme: () => {},
+  themeStyles: { 
+    bg: "#f8f9fa", 
+    text: "#212529", 
+    card: "#fff", 
+    border: "#ccc", 
+    accent: "#4a90e2" 
+  }
+});
+
+export const useAppTheme = () => useContext(ThemeContext);
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    async function loadTheme() {
+      const savedTheme = await AsyncStorage.getItem("@app_theme");
+      if (savedTheme) {
+        setIsDark(savedTheme === "dark");
+      }
+    }
+    loadTheme();
+  }, []);
+
+  const toggleTheme = async () => {
+    const nextTheme = !isDark;
+    setIsDark(nextTheme);
+    await AsyncStorage.setItem("@app_theme", nextTheme ? "dark" : "light");
+  };
+
+  const themeStyles: ThemeStyles = {
+    bg: isDark ? "#121212" : "#f8f9fa",
+    text: isDark ? "#ffffff" : "#212529",
+    card: isDark ? "#1e1e1e" : "#ffffff",
+    border: isDark ? "#333333" : "#e0e0e0",
+    accent: "#4a90e2"
+  };
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <ThemeContext.Provider value={{ isDark, toggleTheme, themeStyles }}>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false }} />
+    </ThemeContext.Provider>
   );
 }

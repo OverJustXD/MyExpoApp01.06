@@ -1,34 +1,33 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Tabs } from "expo-router";
+import { useAppTheme } from "../_layout";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function TabsLayout() {
+  const { themeStyles, isDark } = useAppTheme();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
+        headerStyle: { backgroundColor: themeStyles.card },
+        headerTintColor: themeStyles.text,
+        tabBarStyle: { 
+          backgroundColor: themeStyles.card, 
+          borderTopColor: themeStyles.border 
+        },
+        tabBarActiveTintColor: themeStyles.accent || "#4a90e2",
+        tabBarInactiveTintColor: isDark ? "#aaa" : "#666",
+      }}
+    >
+      <Tabs.Screen 
+        name="index" 
+        options={{ title: "Лічильник", tabBarLabel: "Лічильник" }} 
       />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
+      <Tabs.Screen 
+        name="todo" 
+        options={{ title: "Справи", tabBarLabel: "Справи" }} 
+      />
+      <Tabs.Screen 
+        name="timer" 
+        options={{ title: "Таймер", tabBarLabel: "Таймер" }} 
       />
     </Tabs>
   );
